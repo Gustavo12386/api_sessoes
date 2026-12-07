@@ -3,13 +3,11 @@ package com.example.apisessoes.entities;
 import java.time.LocalDate;
 
 import java.util.ArrayList;
-import java.util.Collection;
+
 import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.ColumnDefault;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -59,6 +57,6 @@ public class Information{
 	@OneToMany(mappedBy = "patient",
 		    cascade = CascadeType.ALL,
 		    orphanRemoval = true)
-		private List<Appointment> appointments = new ArrayList<>();	
+	private List<Appointment> appointments = new ArrayList<>();	
 	
 }

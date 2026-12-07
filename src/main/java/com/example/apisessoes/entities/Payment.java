@@ -2,6 +2,8 @@ package com.example.apisessoes.entities;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.ColumnDefault;
@@ -15,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -36,12 +39,16 @@ public class Payment {
     )
     @ColumnDefault("gen_random_uuid()")
 	private UUID id;
-   @ManyToOne(fetch = FetchType.LAZY)
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
         name = "information_id",
         nullable = false
     )
     private Information information;
+    
+    @OneToMany(mappedBy = "payment", fetch = FetchType.LAZY)
+    private List<Appointment> appointments = new ArrayList<>();
 
     private String preferenceId;
     

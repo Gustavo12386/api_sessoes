@@ -128,6 +128,18 @@ public class SecurityConfig {
 	            	        "/auth/reset-password"
 	            	    ).permitAll()
 
+						// Callback OAuth do Google
+						.requestMatchers(
+							HttpMethod.GET,
+							"/google/oauth/callback"
+						).permitAll()
+
+						// Conexão protegida pela chave administrativa no Controller
+						.requestMatchers(
+							HttpMethod.GET,
+							"/google/connect/**"
+						).permitAll()
+
 	            	    .requestMatchers("/patient/me").authenticated()
 
 	            	    .anyRequest().authenticated()

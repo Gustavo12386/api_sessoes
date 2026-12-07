@@ -10,8 +10,6 @@ import com.example.apisessoes.entities.Date;
 import com.example.apisessoes.repositories.AppointmentRepository;
 import com.example.apisessoes.repositories.DateRepository;
 import com.example.apisessoes.repositories.HourRepository;
-import com.example.apisessoes.repositories.InformationRepository;
-
 
 @Service
 public class DateService {

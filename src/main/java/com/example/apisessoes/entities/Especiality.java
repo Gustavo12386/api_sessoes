@@ -41,7 +41,7 @@ public class Especiality {
 	    @ColumnDefault("gen_random_uuid()")
 	private UUID especializationId;
 	private String especializationName;	
-
+    private String googleEmail;
 	
 	@JsonIgnore
 	@OneToMany(

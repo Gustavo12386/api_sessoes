@@ -24,22 +24,40 @@ public class WebhookController {
 
     @PostMapping("/mercadopago")
     public ResponseEntity<Void> receiveNotification(
-    		 @RequestHeader(value = "x-signature", required = false) String xSignature,
-    	        @RequestHeader(value = "x-request-id", required = false) String xRequestId,
-    	        @RequestParam(value = "data.id", required = false) String dataId,
-    	        @RequestParam(value = "type", required = false) String type) {
+            @RequestHeader(value = "x-signature", required = false) String xSignature,
+            @RequestHeader(value = "x-request-id", required = false) String xRequestId,
+            @RequestParam(value = "data.id", required = false) String dataId,
+            @RequestParam(value = "type", required = false) String type) {
 
-    	    if (!validateSignature(xSignature, xRequestId, dataId)) {
-    	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    	    }
+        System.out.println("===== WEBHOOK RECEBIDO =====");
+        System.out.println("Tipo: " + type);
+        System.out.println("Data ID: " + dataId);
+        System.out.println("Request ID: " + xRequestId);
 
-    	    if (!"payment".equals(type) || dataId == null || dataId.isBlank()) {
-    	        return ResponseEntity.ok().build();
-    	    }
+        if (!validateSignature(xSignature, xRequestId, dataId)) {
+            System.out.println("Assinatura inválida!");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
-    	    paymentService.processWebhookNotification(dataId);
+        System.out.println("Assinatura validada!");
 
-    	    return ResponseEntity.ok().build();
+        if (dataId == null || dataId.isBlank()) {
+            return ResponseEntity.ok().build();
+        }
+
+        switch (type) {
+
+            case "payment" ->
+                paymentService.processWebhookNotification(dataId);
+
+            case "topic_merchant_order_wh" ->
+                paymentService.processMerchantOrderNotification(dataId);
+
+            default ->
+                System.out.println("Notificação ignorada: " + type);
+        }
+
+        return ResponseEntity.ok().build();
     }
 
     private boolean validateSignature(

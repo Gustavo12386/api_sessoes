@@ -16,6 +16,7 @@ import com.example.apisessoes.dto.patient.AppointmentDTO;
 import com.example.apisessoes.dto.patient.AppointmentResponse;
 import com.example.apisessoes.entities.Appointment;
 import com.example.apisessoes.entities.Date;
+import com.example.apisessoes.entities.Especiality;
 import com.example.apisessoes.entities.Hour;
 import com.example.apisessoes.entities.Information;
 import com.example.apisessoes.repositories.AppointmentRepository;
@@ -34,72 +35,78 @@ public class AppointmentService {
 	@Autowired
     private HourRepository hourRepository;
 	
-	 public List<Appointment> saveAppointments(
-	            Information patient,
-	            UUID especialityId,
-	            List<AppointmentDTO> appointmentsDTO) {
+    @Transactional
+	public List<Appointment> saveAppointments(
+        Information patient,
+        Especiality especiality,
+        List<AppointmentDTO> appointmentsDTO) {
 
-	        if (appointmentsDTO == null || appointmentsDTO.isEmpty()) {
-	            throw new RuntimeException(
-	                "Selecione pelo menos um agendamento!"
-	            );
-	        }
+    if (appointmentsDTO == null || appointmentsDTO.isEmpty()) {
+        throw new RuntimeException(
+            "Selecione pelo menos um agendamento!"
+        );
+    }
 
-	        Set<UUID> selectedHours = new HashSet<>();
-	        List<Appointment> appointments = new ArrayList<>();
+    Set<UUID> selectedHours = new HashSet<>();
+    List<Appointment> appointments = new ArrayList<>();
 
-	        for (AppointmentDTO dto : appointmentsDTO) {
+    for (AppointmentDTO dto : appointmentsDTO) {
 
-	            if (!selectedHours.add(dto.hourId())) {
-	                throw new RuntimeException(
-	                    "O mesmo horário foi selecionado mais de uma vez!"
-	                );
-	            }
+        if (!selectedHours.add(dto.hourId())) {
+            throw new RuntimeException(
+                "O mesmo horário foi selecionado mais de uma vez!"
+            );
+        }
 
-	            Date date = dateRepository.findById(dto.dateId())
-	                .orElseThrow(() ->
-	                    new RuntimeException("Data não encontrada!")
-	                );
+        Date date = dateRepository.findById(dto.dateId())
+            .orElseThrow(() ->
+                new RuntimeException("Data não encontrada!")
+            );
 
-	            if (!date.getEspeciality()
-	                    .getEspecializationId()
-	                    .equals(especialityId)) {
-	                throw new RuntimeException(
-	                    "A data não pertence à especialidade selecionada!"
-	                );
-	            }
+        if (!date.getEspeciality()
+                .getEspecializationId()
+                .equals(especiality.getEspecializationId())) {
 
-	            Hour hour = hourRepository.findById(dto.hourId())
-	                .orElseThrow(() ->
-	                    new RuntimeException("Horário não encontrado!")
-	                );
+            throw new RuntimeException(
+                "A data não pertence à especialidade selecionada!"
+            );
+        }
 
-	            if (!hour.getDate().getDateId().equals(date.getDateId())) {
-	                throw new RuntimeException(
-	                    "O horário não pertence à data selecionada!"
-	                );
-	            }
+        Hour hour = hourRepository.findById(dto.hourId())
+            .orElseThrow(() ->
+                new RuntimeException("Horário não encontrado!")
+            );
 
-	            if (appointmentRepository.existsByHour_HourId(
-	                    hour.getHourId())) {
-	                throw new RuntimeException(
-	                    "Um dos horários selecionados já foi reservado!"
-	                );
-	            }
+        if (!hour.getDate().getDateId().equals(date.getDateId())) {
+            throw new RuntimeException(
+                "O horário não pertence à data selecionada!"
+            );
+        }
 
-	            Appointment appointment = new Appointment();
+        if (appointmentRepository.existsByHour_HourId(
+                hour.getHourId())) {
 
-	            appointment.setPatient(patient);
-	            appointment.setDate(date);
-	            appointment.setHour(hour);
-	            appointment.setDate_scheduled(date.getCurrentDate());
-	            appointment.setScheduled_hour(hour.getCurrentHour());
+            throw new RuntimeException(
+                "Um dos horários selecionados já foi reservado!"
+            );
+        }
 
-	            appointments.add(appointment);
-	        }
+        Appointment appointment = new Appointment();
 
-	        return appointmentRepository.saveAll(appointments);
-	    }
+        appointment.setPatient(patient);
+        appointment.setEspeciality(especiality); 
+        appointment.setDate(date);
+        appointment.setHour(hour);
+
+        appointment.setDate_scheduled(date.getCurrentDate());
+        appointment.setScheduled_hour(hour.getCurrentHour());
+
+        appointments.add(appointment);
+    }
+    
+
+    return appointmentRepository.saveAll(appointments);
+}
 	 
 	 public List<AppointmentResponse> getAppointmentsByPatient(
 		        String email) {

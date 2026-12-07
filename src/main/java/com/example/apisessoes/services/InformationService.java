@@ -5,15 +5,19 @@ import org.springframework.http.HttpStatus;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.apisessoes.dto.patient.PatientMeResponse;
+
 import com.example.apisessoes.dto.patient.PatientRegisterRequest;
 
 import com.example.apisessoes.entities.Especiality;
+
 import com.example.apisessoes.entities.Information;
+
 import com.example.apisessoes.repositories.EspecialityRepository;
+
 import com.example.apisessoes.repositories.InformationRepository;
 
 
@@ -36,45 +40,61 @@ public class InformationService {
 	private PasswordEncoder passwordEncoder;
 		
 	@Autowired
-	private AppointmentService appointmentService;
+	private final AppointmentService appointmentService;
 	
-	
-    public Information register(
-            PatientRegisterRequest request) {
-    	   Especiality especiality =
-    			   repository_especialization.findById(request.especialityId())
-    	                .orElseThrow(() ->
-    	                    new RuntimeException(
-    	                        "Especialidade não encontrada!"
-    	                    )
-    	                );
 
-    	        Information patient = new Information();
+	@Transactional
+	public Information register(PatientRegisterRequest request) {
 
-    	        patient.setEspeciality(especiality);
-    	        patient.setEspeciality_name(
-    	            especiality.getEspecializationName()
-    	        );
+		// 1. Validar agendamentos
+		if (request.appointments() == null ||
+			request.appointments().isEmpty()) {
 
-    	        patient.setName(request.name());
-    	        patient.setPhone(request.phone());
-    	        patient.setEmail(request.email());
-    	        patient.setPassword(
-    	                passwordEncoder.encode(request.password())
-    	        );
-    	        patient.setDate_birth(request.date_birth());    	       
+			throw new RuntimeException(
+				"Selecione pelo menos um horário para a consulta!"
+			);
+		}
 
-    	        Information savedPatient =
-    	        		repository_information.save(patient);
+		// 2. Buscar especialidade
+		Especiality especiality =
+			repository_especialization.findById(request.especialityId())
+				.orElseThrow(() ->
+					new RuntimeException(
+						"Especialidade não encontrada!"
+					)
+				);
 
-    	        appointmentService.saveAppointments(
-    	            savedPatient,
-    	            request.especialityId(),
-    	            request.appointments()
-    	        );
+		// 3. Criar paciente
+		Information patient = new Information();
 
-    	        return savedPatient;
-    }
+		patient.setEspeciality(especiality);
+		patient.setEspeciality_name(
+			especiality.getEspecializationName()
+		);
+
+		patient.setName(request.name());
+		patient.setPhone(request.phone());
+		patient.setEmail(request.email());
+
+		patient.setPassword(
+			passwordEncoder.encode(request.password())
+		);
+
+		patient.setDate_birth(request.date_birth());
+
+		// 4. Salvar paciente
+		Information savedPatient =
+			repository_information.save(patient);
+
+		// 5. Salvar todas as datas e horários selecionados
+		appointmentService.saveAppointments(
+			savedPatient,
+			especiality,
+			request.appointments()
+		);
+
+		return savedPatient;
+	}
 		
 	
 	public List<Information> getAllInformations() {
