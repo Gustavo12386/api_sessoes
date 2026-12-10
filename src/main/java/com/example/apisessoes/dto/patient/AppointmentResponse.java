@@ -7,6 +7,8 @@ import java.util.UUID;
 public record AppointmentResponse(
 		UUID appointmentId,
 	    LocalDate date,
-	    LocalTime hour) {
+	    LocalTime hour,
+	    String googleMeetLink,
+        String googleCalendarStatus ) {
 
 }

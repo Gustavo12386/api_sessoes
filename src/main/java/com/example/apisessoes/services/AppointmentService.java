@@ -108,18 +108,20 @@ public class AppointmentService {
     return appointmentRepository.saveAll(appointments);
 }
 	 
-	 public List<AppointmentResponse> getAppointmentsByPatient(
-		        String email) {
+	public List<AppointmentResponse> getAppointmentsByPatient(
+        String email) {
 
-		    return appointmentRepository.findByPatient_Email(email)
-		        .stream()
-		        .map(appointment -> new AppointmentResponse(
-		            appointment.getAppointmentId(),
-		            appointment.getDate_scheduled(),
-		            appointment.getScheduled_hour()
-		        ))
-		        .toList();
-	}
+            return appointmentRepository.findByPatient_Email(email)
+                .stream()
+                .map(appointment -> new AppointmentResponse(
+                    appointment.getAppointmentId(),
+                    appointment.getDate_scheduled(),
+                    appointment.getScheduled_hour(),
+                    appointment.getGoogleMeetLink(),
+                    appointment.getGoogleCalendarStatus()
+                ))
+                .toList();
+        }
 	 
 	 @Transactional
 	 public void deleteAppointment(UUID appointmentId, String email) {
