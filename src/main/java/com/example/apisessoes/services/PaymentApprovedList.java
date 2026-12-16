@@ -20,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 public class PaymentApprovedList {
     
     private final GoogleCalendarService googleCalendarService;
-    
+     private final WhatsAppNotificationService whatsappNotificationService;
     private final AppointmentRepository appointmentRepository;
     private final EmailNotificationService emailNotificationService;
 
@@ -67,6 +67,28 @@ public void handlePaymentApproved(PaymentApprovedEvent event) {
                 appointment,
                 meetLink
             );
+
+               try {
+
+                whatsappNotificationService.notificarPaciente(
+                        information,
+                        appointment,
+                        meetLink
+                );
+
+                log.info(
+                        "Notificação WhatsApp processada para Information ID: {}",
+                        event.informationId()
+                );
+
+            } catch (Exception e) {
+
+                log.error(
+                        "Falha ao enviar WhatsApp ao paciente. Information ID: {}",
+                        event.informationId(),
+                        e
+                );
+            }
 
         } catch (Exception e) {
             log.error(

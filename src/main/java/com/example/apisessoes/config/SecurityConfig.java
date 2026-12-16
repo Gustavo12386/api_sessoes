@@ -140,6 +140,16 @@ public class SecurityConfig {
 							"/google/connect/**"
 						).permitAll()
 
+						.requestMatchers(
+							HttpMethod.GET,
+							"/webhooks/whatsapp"
+						).permitAll()
+
+						.requestMatchers(
+							HttpMethod.POST,
+							"/webhooks/whatsapp"
+						).permitAll()
+
 	            	    .requestMatchers("/patient/me").authenticated()
 
 	            	    .anyRequest().authenticated()
