@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -55,10 +57,16 @@ public class Appointment {
 	@Column(name = "scheduled_hour")
 	private LocalTime scheduled_hour;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AppointmentStatus status = AppointmentStatus.PENDENTE;
+
     @Column(name = "google_calendar_event_id", unique = true)
     private String googleCalendarEventId;
+
 	@Column(name = "google_meet_link")
 	private String googleMeetLink;
+
 	@Column(name = "google_calendar_status")
     private String googleCalendarStatus;
 }

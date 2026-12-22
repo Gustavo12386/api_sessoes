@@ -8,7 +8,7 @@ public record AppointmentResponse(
 		UUID appointmentId,
 	    LocalDate date,
 	    LocalTime hour,
+		String status,
 	    String googleMeetLink,
         String googleCalendarStatus ) {
-
 }

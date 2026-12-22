@@ -76,4 +76,5 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 			WHERE a.payment.id = :paymentId
 		""")
 		List<UUID> findIdsByPaymentId(@Param("paymentId") UUID paymentId);
+		
 }

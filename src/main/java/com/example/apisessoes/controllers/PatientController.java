@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -62,6 +63,18 @@ public class PatientController {
         String email = authentication.getName();
 
         appointmentService.deleteAppointment(id, email);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/appointments/{id}/finish")
+    public ResponseEntity<Void> finishAppointment(
+            @PathVariable UUID id,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        appointmentService.finishAppointment(id, email);
 
         return ResponseEntity.noContent().build();
     }

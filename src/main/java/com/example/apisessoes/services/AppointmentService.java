@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.apisessoes.dto.patient.AppointmentDTO;
 import com.example.apisessoes.dto.patient.AppointmentResponse;
 import com.example.apisessoes.entities.Appointment;
+import com.example.apisessoes.entities.AppointmentStatus;
 import com.example.apisessoes.entities.Date;
 import com.example.apisessoes.entities.Especiality;
 import com.example.apisessoes.entities.Hour;
@@ -117,14 +118,15 @@ public class AppointmentService {
                     appointment.getAppointmentId(),
                     appointment.getDate_scheduled(),
                     appointment.getScheduled_hour(),
+                    appointment.getStatus().toString(),
                     appointment.getGoogleMeetLink(),
                     appointment.getGoogleCalendarStatus()
                 ))
                 .toList();
-        }
+    }
 	 
-	 @Transactional
-	 public void deleteAppointment(UUID appointmentId, String email) {
+	@Transactional
+	public void deleteAppointment(UUID appointmentId, String email) {
 
 	     Appointment appointment = appointmentRepository
 	         .findByAppointmentIdAndPatient_Email(appointmentId, email)
@@ -134,6 +136,28 @@ public class AppointmentService {
 	         ));
 
 	     appointmentRepository.delete(appointment);
-	 } 
+	}
+    
+    @Transactional
+    public void finishAppointment(UUID appointmentId, String email) {
+
+        Appointment appointment = appointmentRepository
+            .findByAppointmentIdAndPatient_Email(appointmentId, email)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Agendamento não encontrado!"
+            ));
+
+        if (appointment.getStatus() == AppointmentStatus.FINALIZADA) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Esta sessão já foi finalizada!"
+            );
+        }
+
+        appointment.setStatus(AppointmentStatus.FINALIZADA);
+
+        appointmentRepository.save(appointment);
+    }
 
 }
