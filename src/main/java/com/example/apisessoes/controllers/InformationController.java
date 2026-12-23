@@ -53,7 +53,7 @@ public class InformationController {
 	       return ResponseEntity.ok(list);
 	 }
 	 
-	 @GetMapping("/first-consultation/{id}/name")
+	 @GetMapping("/sessions/{id}/name")
 	 public ResponseEntity<String> getPatientName(
 	         @PathVariable UUID id) {
 

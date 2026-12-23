@@ -90,7 +90,7 @@ public class SecurityConfig {
 
 	            	    .requestMatchers(
 	            	        HttpMethod.GET,
-	            	        "/patient/first-consultation/*/name"
+	            	        "/patient/sessions/*/name"
 	            	    ).permitAll()
 
 	            	    .requestMatchers(
@@ -147,8 +147,8 @@ public class SecurityConfig {
 
 						.requestMatchers(
 							HttpMethod.POST,
-							"/webhooks/whatsapp"
-						).permitAll()
+							"/answer/save"
+						).permitAll()						
 
 	            	    .requestMatchers("/patient/me").authenticated()
 
