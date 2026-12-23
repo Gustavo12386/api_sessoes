@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.apisessoes.dto.patient.PatientRegisterRequest;
-
+import com.example.apisessoes.dto.patient.PatientSessionsRequest;
 import com.example.apisessoes.entities.Information;
 import com.example.apisessoes.services.InformationService;
 
@@ -45,6 +45,20 @@ public class InformationController {
 	                "id", information.getId()
 	            ));
 	    }
+
+		@PostMapping("/registersessionsrenew")
+		public ResponseEntity<Map<String, Object>> registerSessions(
+				@RequestBody PatientSessionsRequest request) {
+
+			Information information = service.registerSessions(request);
+
+			return ResponseEntity
+				.status(HttpStatus.CREATED)
+				.body(Map.of(
+					"message", "Sessões cadastradas com sucesso!",
+					"id", information.getId()
+				));
+		}
 	
 	
 	 @GetMapping

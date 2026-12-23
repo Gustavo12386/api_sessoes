@@ -11,7 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.apisessoes.dto.patient.PatientMeResponse;
 
 import com.example.apisessoes.dto.patient.PatientRegisterRequest;
-
+import com.example.apisessoes.dto.patient.PatientSessionsRequest;
 import com.example.apisessoes.entities.Especiality;
 
 import com.example.apisessoes.entities.Information;
@@ -95,6 +95,47 @@ public class InformationService {
 
 		return savedPatient;
 	}
+
+	@Transactional
+    public Information registerSessions(PatientSessionsRequest request) {
+
+    // 1. Validar agendamentos
+    if (request.appointments() == null ||
+        request.appointments().isEmpty()) {
+
+        throw new RuntimeException(
+            "Selecione pelo menos um horário!"
+        );
+    }
+
+    // 2. Buscar paciente existente
+    Information patient = repository_information
+        .findById(request.patientId())
+        .orElseThrow(() ->
+            new RuntimeException("Paciente não encontrado!")
+        );
+
+    // 3. Recuperar especialidade vinculada ao paciente
+    Especiality especiality = patient.getEspeciality();
+
+    if (especiality == null ||
+        !especiality.getEspecializationId()
+            .equals(request.especialityId())) {
+
+        throw new RuntimeException(
+            "A especialidade informada não corresponde ao paciente!"
+        );
+    }
+
+    // 4. Salvar novos agendamentos vinculados ao paciente existente
+    appointmentService.saveAppointments(
+        patient,
+        especiality,
+        request.appointments()
+    );
+
+     return patient;
+    }
 		
 	
 	public List<Information> getAllInformations() {
@@ -111,13 +152,16 @@ public class InformationService {
 			        ));
 
 	        return new PatientMeResponse(
-	            patient.getId(),
-	            patient.getName(),
-	            patient.getEmail(),
-	            patient.getPhone(),
-	            patient.getDate_birth(),
-	            patient.getEspeciality_name()
-	        );
+				patient.getId(),
+				patient.getName(),
+				patient.getEmail(),
+				patient.getPhone(),
+				patient.getDate_birth(),
+				patient.getEspeciality() != null
+					? patient.getEspeciality().getEspecializationId()
+					: null,
+				patient.getEspeciality_name()
+			);
 	    }
 	 
 	 public String getPatientName(UUID informationId) {

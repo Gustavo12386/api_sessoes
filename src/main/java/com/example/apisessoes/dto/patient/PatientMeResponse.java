@@ -9,6 +9,7 @@ public record PatientMeResponse(
 		  String email,
 		  String phone,
 		  LocalDate date_birth,
+		  UUID especialityId,
 		  String especiality_name
 ) {
 

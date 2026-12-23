@@ -102,7 +102,11 @@ public class SecurityConfig {
 	            	        HttpMethod.POST,
 	            	        "/patient/registersessions"
 	            	    ).permitAll()
-
+						.requestMatchers(
+	            	        HttpMethod.POST,
+	            	        "/patient/registersessionsrenew"
+	            	    ).permitAll()
+                        
 	            	    .requestMatchers(
 	            	        HttpMethod.POST,
 	            	        "/payments/checkout"
